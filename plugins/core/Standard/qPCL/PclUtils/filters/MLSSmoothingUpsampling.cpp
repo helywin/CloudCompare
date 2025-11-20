@@ -53,12 +53,10 @@ static int SmoothMLS(	const typename pcl::PointCloud<PointInT>::Ptr &incloud,
 {
 	typename pcl::search::KdTree<PointInT>::Ptr tree (new pcl::search::KdTree<PointInT>);
 
-#ifdef _OPENMP
 	//create the smoothing object
 	pcl::MovingLeastSquares< PointInT, PointOutT > smoother;
+#if defined(_OPENMP) && PCL_VERSION_COMPARE(>=, 1, 9, 0)
 	smoother.setNumberOfThreads(omp_get_max_threads());
-#else
-	pcl::MovingLeastSquares< PointInT, PointOutT > smoother;
 #endif
 	smoother.setInputCloud(incloud);
 	smoother.setSearchMethod(tree);	

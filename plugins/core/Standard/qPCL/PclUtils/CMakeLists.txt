@@ -2,7 +2,7 @@ project( QPCL_PLUGIN_UTILS_LIB )
 
 find_package( Qt5 COMPONENTS Widgets REQUIRED )
 
-find_package( PCL 1.9 REQUIRED )
+find_package( PCL 1.8 REQUIRED )
 
 add_library( ${PROJECT_NAME} STATIC )
 
@@ -11,7 +11,7 @@ add_subdirectory( utils )
 
 target_include_directories( ${PROJECT_NAME}
 	PUBLIC
-	    ${PCL_INCLUDE_DIRS}
+					${PCL_INCLUDE_DIRS}
 )
 
 if( CMAKE_VERSION VERSION_LESS 3.13 )
@@ -19,7 +19,7 @@ if( CMAKE_VERSION VERSION_LESS 3.13 )
 else()
 	target_link_directories( ${PROJECT_NAME}
 		PUBLIC
-		    ${PCL_LIBRARY_DIRS}
+						${PCL_LIBRARY_DIRS}
 	)
 endif()
 

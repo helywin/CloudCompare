@@ -190,18 +190,26 @@ CC_FILE_ERROR PcdFilter::saveToFile(ccHObject* entity, const QString& filename, 
 
 	try
 	{
+		pcl::PCDWriter p;
+#if PCL_VERSION_COMPARE(>=, 1, 9, 0)
 #ifdef _MSC_VER
 		std::ofstream ofs(filename.toStdWString(), std::wifstream::out | std::wifstream::binary);
 #else
 		std::ofstream ofs(filename.toStdString(), std::wifstream::out | std::wifstream::binary);
 #endif
-		pcl::PCDWriter p;
 		if (p.writeBinaryCompressed(ofs, *pclCloud, pos, ori) < 0)
 		{
 			ofs.close();
 			return CC_FERR_THIRD_PARTY_LIB_FAILURE;
 		}
 		ofs.close();
+#else
+		// PCL 1.8 uses filename string instead of stream
+		if (p.writeBinaryCompressed(qPrintable(filename), *pclCloud, pos, ori) < 0)
+		{
+			return CC_FERR_THIRD_PARTY_LIB_FAILURE;
+		}
+#endif
 	}
 	catch (...)
 	{
@@ -258,6 +266,10 @@ CC_FILE_ERROR PcdFilter::loadFile(const QString& filename, ccHObject& container,
 		unsigned int cloudDataIndex = 0;
 		PCLCloud::Ptr inputCloud(new PCLCloud);
 
+		//Load the input file
+		pcl::PCDReader pcdReader;
+		
+#if PCL_VERSION_COMPARE(>=, 1, 9, 0)
 		//To avoid issues with local characters, we will open the file 'manually' and then provide the contents to PCL directly
 #ifdef _MSC_VER
 		std::ifstream ifs(filename.toStdWString(), std::wifstream::in | std::wifstream::binary);
@@ -265,8 +277,6 @@ CC_FILE_ERROR PcdFilter::loadFile(const QString& filename, ccHObject& container,
 		std::ifstream ifs(filename.toStdString(), std::wifstream::in | std::wifstream::binary);
 #endif
 
-		//Load the input file
-		pcl::PCDReader pcdReader;
 		if (pcdReader.readHeader(ifs, *inputCloud, origin, orientation, pcdVersion, dataType, cloudDataIndex) < 0)
 		{
 			return CC_FERR_THIRD_PARTY_LIB_FAILURE;
@@ -317,6 +327,21 @@ CC_FILE_ERROR PcdFilter::loadFile(const QString& filename, ccHObject& container,
 				}
 			}
 		}
+#else
+		// PCL 1.8 uses simpler API with filename string
+		if (pcdReader.read(qPrintable(filename), *inputCloud, origin, orientation, pcdVersion) < 0)
+		{
+			return CC_FERR_THIRD_PARTY_LIB_FAILURE;
+		}
+		ccLog::Print(QString("[PCL] PCD version: %1").arg(pcdVersion));
+
+		unsigned pointCount = static_cast<unsigned>(inputCloud->width * inputCloud->height);
+		ccLog::Print(QString("[PCL] %1: %2 points").arg(filename).arg(pointCount));
+		if (pointCount == 0)
+		{
+			return CC_FERR_NO_LOAD;
+		}
+#endif
 
 		ccPointCloud::Grid::Shared grid;
 		if (inputCloud->width > 1 && inputCloud->height > 1) // structured cloud?

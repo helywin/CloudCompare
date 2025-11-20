@@ -435,9 +435,6 @@
        <property name="maximum">
         <double>100000000.000000000000000</double>
        </property>
-       <property name="stepType">
-        <enum>QAbstractSpinBox::AdaptiveDecimalStepType</enum>
-       </property>
       </widget>
      </item>
     </layout>
@@ -470,9 +467,6 @@
        </property>
        <property name="maximum">
         <double>100000000.000000000000000</double>
-       </property>
-       <property name="stepType">
-        <enum>QAbstractSpinBox::AdaptiveDecimalStepType</enum>
        </property>
       </widget>
      </item>

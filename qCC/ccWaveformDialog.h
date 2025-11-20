@@ -28,6 +28,9 @@
 //QCustomPlot
 #include "ccQCustomPlot.h"
 
+//System
+#include <memory>
+
 class QCPArrow;
 class QCPBarsWithText;
 class QCPColoredBars;
@@ -70,7 +73,7 @@ protected: //methods
 	void mousePressEvent(QMouseEvent *event) override;
 	void mouseMoveEvent(QMouseEvent *event) override;
 	void resizeEvent(QResizeEvent * event) override;
-	
+
 	//! Clears internal structures
 	void clearInternal();
 
